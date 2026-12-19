@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Админ панел</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
+<style>
+:root{--bg:#F1F4F1;--sf:#fff;--ink:#14221D;--mu:#5C6E67;--ln:#D8E0DB;--ac:#2B6B58;--ai:#fff}
+:root[data-t=dark]{--bg:#0D1411;--sf:#151F1B;--ink:#EBF1ED;--mu:#8FA29A;--ln:#25332E;--ac:#74C7AC;--ai:#07130E}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif;padding-bottom:40px}
+h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.mu{color:var(--mu)}
+.top{display:flex;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:1px solid var(--ln)}
+.top h1{font-size:28px}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+.tb{display:flex;gap:6px;overflow-x:auto;padding:14px 0}
+.tb button{padding:9px 16px;border-radius:999px;border:1px solid var(--ln);font-weight:600;white-space:nowrap;color:var(--mu)}
+.tb .on{background:var(--ac);border-color:var(--ac);color:var(--ai)}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;background:var(--ac);color:var(--ai);font-weight:600;transition:transform .15s,filter .2s}
+.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.97)}
+.lnk{color:var(--ac);font-weight:600;padding:4px 0}
+input,select,textarea{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ac);border-color:transparent}
+label{display:block;font-size:13px;color:var(--mu)}
+.box{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:20px;display:grid;gap:10px}
+.login{max-width:380px;margin:12vh auto 0}
+.login h1{font-size:36px;margin-bottom:4px}
+.err{color:#C0443A;font-size:14px;min-height:20px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:16px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;margin-top:10px}
+.r{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.r select{width:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.stats div{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px;font-size:13px;color:var(--mu)}
+.stats b{display:block;font:600 28px 'Cormorant Garamond',Georgia,serif;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hr{display:grid;grid-template-columns:1fr 110px 110px;gap:8px;align-items:center}
+.ck{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)}
+.ck input{width:auto}
+.st{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--ln)}
+.st.confirmed,.st.done{color:var(--ac);border-color:var(--ac)}
+.st.cancelled{color:#C0443A;border-color:#C0443A}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:480px){.hr{grid-template-columns:1fr 1fr}.hr span{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<div id="L" class="wrap">
+  <form class="box login" onsubmit="return login(event)">
+    <h1>Админ панел</h1>
+    <p class="mu">Влезте с админ профил.</p>
+    <div><label for="lE">Имейл</label><input id="lE" type="email" required autocomplete="email"></div>
+    <div><label for="lP">Парола</label><input id="lP" type="password" required autocomplete="current-password"></div>
+    <div class="err" id="lerr"></div>
+    <button class="btn">Вход</button>
+  </form>
+</div>
+
+<div id="A" hidden>
+  <div class="top"><h1>Админ панел</h1><div><button class="lnk" onclick="theme()">Тема</button> &nbsp; <button class="lnk" onclick="logout()">Изход</button></div></div>
+  <div class="wrap">
+    <nav class="tb">
+      <button data-t="b" onclick="nav('b')">Резервации</button>
+      <button data-t="p" onclick="nav('p')">Масажи</button>
+      <button data-t="u" onclick="nav('u')">Клиенти</button>
+      <button data-t="s" onclick="nav('s')">Настройки</button>
+    </nav>
+    <main id="C"></main>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const U='https://ihgjhbbqbmrrupxielun.supabase.co',K='sb_publishable_xfhVnQtfy9V5NWwdVr53pg_fWw9N63h';
+const db=supabase.createClient(U,K);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rpc=async(f,a)=>{const{data,error}=await db.rpc(f,a);if(error)throw error;return data};
+const fm=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const fd=d=>d.split('-').reverse().join('.');
+const eur=n=>(+n||0).toFixed(2)+' €';
+const DAYS=['Понеделник','Вторник','Сряда','Четвъртък','Петък','Събота','Неделя'];
+const ST={pending:'Чака потвърждение',confirmed:'Потвърден',done:'Завършен',cancelled:'Отказан'};
+let T=localStorage.adm||null,D=null,tabN='b',flt='all';
+
+const rt=document.documentElement;
+const theme=()=>{rt.dataset.t=rt.dataset.t=='dark'?'light':'dark';localStorage.t=rt.dataset.t};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+
+async function login(e){
+  e.preventDefault();$('#lerr').textContent='';
+  try{
+    const r=await rpc('app_login',{p_email:$('#lE').value,p_pass:$('#lP').value});
+    if(!r.admin)throw new Error('Този профил няма достъп до админ панела');
+    T=r.token;localStorage.adm=T;await boot();
+  }catch(x){$('#lerr').textContent=x.message}
+  return false;
+}
+function logout(){T=null;localStorage.removeItem('adm');$('#A').hidden=true;$('#L').hidden=false}
+async function boot(){
+  if(!T)return;
+  try{D=await rpc('adm_data',{p_token:T});$('#L').hidden=true;$('#A').hidden=false;draw()}
+  catch(x){logout();toast(x.message)}
+}
+const nav=t=>{tabN=t;draw()};
+function draw(){
+  document.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t==tabN));
+  $('#C').innerHTML=({b:vB,p:vP,u:vU,s:vS})[tabN]();
+}
+async function act(f,m){
+  try{await f();D=await rpc('adm_data',{p_token:T});draw();toast(m)}catch(x){toast(x.message)}
+}
+const stt=(id,s)=>act(()=>rpc('adm_status',{p_token:T,p_id:id,p_status:s}),'Статусът е променен');
+const del=(t,id)=>confirm('Сигурни ли сте?')&&act(()=>rpc('adm_del',{p_token:T,p_t:t,p_id:id}),'Изтрито');
+
+function vB(){
+  const B=D.b,t=today(),m=t.slice(0,7);
+  const rev=B.filter(x=>x.day.startsWith(m)&&['confirmed','done'].includes(x.status)).reduce((s,x)=>s+(+x.price||0),0);
+  const L=B.filter(x=>flt=='all'||x.status==flt);
+  return `<div class="stats"><div><b>${B.filter(x=>x.status=='pending').length}</b>Чакащи</div><div><b>${B.filter(x=>x.day==t&&x.status!='cancelled').length}</b>Днес</div><div><b>${eur(rev)}</b>Този месец</div></div>
+  <select onchange="flt=this.value;draw()" aria-label="Филтър">${['all',...Object.keys(ST)].map(k=>`<option value="${k}" ${k==flt?'selected':''}>${k=='all'?'Всички резервации':ST[k]}</option>`).join('')}</select>`
+  +(L.length?L.map(x=>`<div class="row"><div><b>${fd(x.day)}, ${fm(x.start_min)}</b> <span class="mu">(${x.duration} мин)</span>
+    <div>${esc(x.package_name)}, ${eur(x.price)}</div>
+    <div class="mu">${esc(x.client_name)}, ${esc(x.client_phone)}</div>${x.note?`<div class="mu">Бележка: ${esc(x.note)}</div>`:''}</div>
+    <div class="r"><select onchange="stt('${x.id}',this.value)" aria-label="Статус">${Object.keys(ST).map(k=>`<option value="${k}" ${k==x.status?'selected':''}>${ST[k]}</option>`).join('')}</select>
+    <button class="lnk" onclick="del('bookings','${x.id}')">Изтрий</button></div></div>`).join(''):'<p class="mu" style="margin-top:14px">Няма резервации.</p>');
+}
+
+function vP(){
+  return `<form class="box" onsubmit="return svP(event)" style="margin-bottom:6px"><input type="hidden" id="pI">
+  <input id="pN" placeholder="Име на масажа" required aria-label="Име">
+  <textarea id="pD" rows="2" placeholder="Описание" aria-label="Описание"></textarea>
+  <div class="two"><input id="pT" type="number" min="5" step="5" placeholder="Минути" required aria-label="Минути"><input id="pR" type="number" min="0" step="0.01" placeholder="Цена в €" required aria-label="Цена"></div>
+  <label class="ck"><input id="pA" type="checkbox" checked> Активен (виден за клиентите)</label>
+  <button class="btn">Запази масажа</button></form>`
+  +(D.p.map(p=>`<div class="row"><div><b>${esc(p.name)}</b> ${p.active?'':'<span class="st cancelled">Скрит</span>'}<div class="mu">${p.duration} мин, ${eur(p.price)}</div></div>
+    <div class="r"><button class="lnk" onclick="edP('${p.id}')">Редактирай</button><button class="lnk" onclick="del('packages','${p.id}')">Изтрий</button></div></div>`).join('')||'<p class="mu" style="margin-top:14px">Добавете първия масаж.</p>');
+}
+function edP(id){
+  const p=D.p.find(x=>x.id==id);
+  $('#pI').value=p.id;$('#pN').value=p.name;$('#pD').value=p.description||'';$('#pT').value=p.duration;$('#pR').value=p.price;$('#pA').checked=p.active;
+  $('#pN').focus();scrollTo({top:0,behavior:'smooth'});
+}
+async function svP(e){
+  e.preventDefault();
+  await act(()=>rpc('adm_pkg',{p_token:T,p_id:$('#pI').value||null,p_name:$('#pN').value,p_desc:$('#pD').value,p_dur:+$('#pT').value,p_price:+$('#pR').value,p_active:$('#pA').checked}),'Масажът е запазен');
+  return false;
+}
+
+function vU(){
+  return D.u.map(u=>`<div class="row"><div><b>${esc(u.name)}</b> ${u.admin?'<span class="st confirmed">Админ</span>':''}<div class="mu">${esc(u.email)}</div><div class="mu">Регистриран на ${fd(u.created_at.slice(0,10))}</div></div>${u.admin?'':`<button class="lnk" onclick="del('users','${u.id}')">Изтрий</button>`}</div>`).join('')||'<p class="mu">Още няма клиенти.</p>';
+}
+
+function vS(){
+  const s=D.s||{},h=s.hours||{};
+  return `<form class="box" onsubmit="return svS(event)">
+  <div><label for="sN">Име на салона</label><input id="sN" value="${esc(s.name)}"></div>
+  <div><label for="sA">За нас</label><textarea id="sA" rows="5">${esc(s.about)}</textarea></div>
+  <div><label for="sP">Телефон</label><input id="sP" value="${esc(s.phone)}"></div>
+  <div><label for="sE">Имейл</label><input id="sE" value="${esc(s.email)}"></div>
+  <div><label for="sD">Адрес</label><input id="sD" value="${esc(s.address)}"></div>
+  <div class="two"><div><label for="sL">Стъпка между часовете (мин)</label><input id="sL" type="number" min="5" step="5" value="${s.slot||30}"></div>
+  <div><label for="sC">Клиенти едновременно</label><input id="sC" type="number" min="1" value="${s.capacity||1}"></div></div>
+  <p class="mu">Работно време (оставете празно за почивен ден)</p>
+  ${DAYS.map((d,i)=>`<div class="hr"><span>${d}</span><input type="time" id="o${i}" value="${(h[i+1]&&h[i+1][0])||''}" aria-label="${d} от"><input type="time" id="c${i}" value="${(h[i+1]&&h[i+1][1])||''}" aria-label="${d} до"></div>`).join('')}
+  <button class="btn">Запази настройките</button></form>`;
+}
+async function svS(e){
+  e.preventDefault();const h={};
+  DAYS.forEach((_,i)=>{const o=$('#o'+i).value,c=$('#c'+i).value;h[i+1]=o&&c?[o,c]:null});
+  await act(()=>rpc('adm_settings',{p_token:T,p_s:{name:$('#sN').value,about:$('#sA').value,phone:$('#sP').value,email:$('#sE').value,address:$('#sD').value,slot:+$('#sL').value,capacity:+$('#sC').value,hours:h}}),'Настройките са запазени');
+  return false;
+}
+
+boot();
+</script>
+</body>
+</html>

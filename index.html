@@ -67,6 +67,15 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:520px){.ev{grid-template-columns:70px 1fr}.ev .r{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}.hr{grid-template-columns:1fr 1fr}.hr span{grid-column:1/-1}.g3{grid-template-columns:1fr 1fr}.g3 .ck{grid-column:1/-1;margin:0!important}}
+.fb{display:flex;justify-content:space-between;align-items:center;width:100%;padding:20px 22px;background:var(--sf);border-bottom:1px solid var(--ln);font:700 17px Manrope,system-ui,sans-serif;text-align:left}.fb span{color:var(--gt)}.fb.t{padding-top:calc(20px + env(safe-area-inset-top))}
+.fi{background:var(--rs);border-bottom:1px solid var(--ln);padding:8px 0 14px}
+.rr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--ln)}.rr b{color:var(--gt);font-weight:700}.rr input{width:auto;min-width:0;flex:1}.rr .lnk{flex:none}
+.mn{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px;color:var(--mu);margin-top:12px}
+.mvb{display:flex;gap:2px}
+.ur{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;background:var(--sf);border:1px solid var(--ln);border-radius:16px;margin-top:10px;text-align:left}
+.pa{flex:none;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--gi);display:grid;place-content:center;font:400 22px Prata,Georgia,serif;overflow:hidden}.pa img{width:100%;height:100%;object-fit:cover}
+.gr{background:#1F4A3C;color:#EAF3EE;border-radius:20px;padding:20px;margin-top:12px}.gr .rr{border-color:rgba(255,255,255,.2)}.gr .rr b{color:#fff}.gr .rr span{color:#A9C7BB}.gr .lnk{color:#E6C98F}.gr input{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.3)}
+.hp{display:block;width:100%;height:auto;border-radius:16px;margin-top:10px}
 </style>
 </head>
 <body>
@@ -83,14 +92,8 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
 </div>
 
 <div id="A" hidden>
-  <nav class="tb">
-    <button data-t="g" onclick="nav('g')">График</button>
-    <button data-t="b" onclick="nav('b')">Резервации</button>
-    <button data-t="p" onclick="nav('p')">Масажи</button>
-    <button data-t="u" onclick="nav('u')">Клиенти</button>
-    <button data-t="s" onclick="nav('s')">Сайт</button>
-  </nav>
-  <main class="wrap" id="C"></main>
+  <main id="C"></main>
+  <div class="wrap"><button class="lnk" style="margin:28px 0 8px" onclick="logout()">Изход</button></div>
 </div>
 <div id="toast" role="status"></div>
 
@@ -110,7 +113,7 @@ const ST={pending:'Чака потвърждение',confirmed:'Потвърд�
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const addD=(i,n)=>{const d=new Date(i+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 const wdi=i=>(new Date(i+'T12:00:00').getDay()+6)%7;
-let T=localStorage.adm||null,D=null,tabN='g',flt='all',SD=today();
+let T=localStorage.adm||null,D=null,pgN='h',SD=today(),MO=today().slice(0,7),op=false,UID=null,ORD=[],UX=[],EK=null,HR=null;
 
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2800)};
 async function login(e){
@@ -125,15 +128,20 @@ async function login(e){
 function logout(){T=null;localStorage.removeItem('adm');$('#A').hidden=true;$('#L').hidden=false}
 async function boot(){
   if(!T)return;
-  try{D=await rpc('adm_data',{p_token:T});$('#L').hidden=true;$('#A').hidden=false;draw()}
+  try{await load();HR=await rpc('app_hero').catch(()=>null);$('#L').hidden=true;$('#A').hidden=false;draw()}
   catch(x){logout();toast(x.message)}
 }
-const nav=t=>{tabN=t;draw();scrollTo(0,0)};
-function draw(){
-  document.querySelectorAll('.tb button').forEach(b=>b.classList.toggle('on',b.dataset.t==tabN));
-  $('#C').innerHTML=({g:vG,b:vB,p:vP,u:vU,s:vS})[tabN]();
-}
-async function act(f,m){try{await f();D=await rpc('adm_data',{p_token:T});draw();toast(m)}catch(x){toast(x.message)}}
+const MN=['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'];
+const addM=(m,n)=>{const d=new Date(m+'-01T12:00:00');d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,7)};
+const ix=id=>{const i=ORD.map(String).indexOf(String(id));return i<0?999:i};
+const PS=()=>[...D.p].sort((a,b)=>ix(a.id)-ix(b.id));
+const held=x=>x.status=='done'||(x.status=='confirmed'&&x.day<today());
+const bk=(t,to='h')=>`<button class="lnk" onclick="nav('${to}')">‹ Назад</button><h2 style="margin:4px 0 8px">${t}</h2>`;
+const ava=u=>`<div class="pa">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:esc((u.name||'?').trim().charAt(0).toUpperCase())}</div>`;
+async function load(){[D,UX,ORD]=await Promise.all([rpc('adm_data',{p_token:T}),rpc('adm_users',{p_token:T}),rpc('app_order')])}
+const nav=(p,u)=>{pgN=p;UID=u||null;EK=null;draw();scrollTo(0,0)};
+function draw(){$('#C').innerHTML=({h:vH,pk:vP,us:vU,ud:vUD,ed:vE,ac:vAC})[pgN]()}
+async function act(f,m){try{await f();await load();draw();toast(m)}catch(x){toast(x.message)}}
 const stt=(id,s)=>act(()=>rpc('adm_status',{p_token:T,p_id:id,p_status:s}),'Статусът е променен');
 const del=(t,id)=>confirm('Сигурни ли сте?')&&act(()=>rpc('adm_del',{p_token:T,p_t:t,p_id:id}),'Изтрито');
 const saveS=p=>{const s=D.s||{};return act(()=>rpc('adm_settings',{p_token:T,p_s:{...Object.fromEntries(['name','about','phone','email','address','hero_title','hero_text','facebook','instagram','slot','capacity','hours'].map(k=>[k,s[k]])),...p}}),'Запазено')};
@@ -141,63 +149,77 @@ const saveS=p=>{const s=D.s||{};return act(()=>rpc('adm_settings',{p_token:T,p_s
 const sel=x=>`<select onchange="stt('${x.id}',this.value)" aria-label="Статус">${Object.keys(ST).map(k=>`<option value="${k}" ${k==x.status?'selected':''}>${ST[k]}</option>`).join('')}</select>`;
 const evRow=(x,d)=>`<div class="ev ${x.status}"><div class="tm">${fm(x.start_min)}<small>${d?fd(x.day):'до '+fm(x.start_min+x.duration)}</small></div><div><b>${esc(x.package_name)}</b> <span class="mu">${eur(x.price)}, ${x.duration} мин</span><div>${esc(x.client_name)}, <a href="tel:${esc(x.client_phone)}">${esc(x.client_phone)}</a></div>${x.note?`<div class="mu">Бележка: ${esc(x.note)}</div>`:''}</div><div class="r">${sel(x)}<button class="lnk" onclick="del('bookings','${x.id}')">Изтрий</button></div></div>`;
 
-function vG(){
-  const s=D.s||{},h=s.hours||{},hh=h[wdi(SD)+1],mon=addD(SD,-wdi(SD));
-  const live=D.b.filter(x=>x.status!='cancelled');
+function vH(){
+  const [y,m]=MO.split('-').map(Number),live=D.b.filter(x=>x.status!='cancelled'),mb=live.filter(x=>x.day.startsWith(MO)),c={};
+  mb.forEach(x=>c[x.package_name]=(c[x.package_name]||0)+1);
+  const names=[...new Set([...PS().map(p=>p.name),...Object.keys(c)])];
   const L=D.b.filter(x=>x.day==SD).sort((a,b)=>a.start_min-b.start_min);
-  const LL=L.filter(x=>x.status!='cancelled');
-  return `<div class="dh"><button class="ar" onclick="SD=addD(SD,-1);draw()" aria-label="Предишен ден">&lsaquo;</button><div><h2>${DAYS[wdi(SD)]}</h2><div class="mu">${fd(SD)}${SD==today()?', днес':''}</div></div><button class="ar" onclick="SD=addD(SD,1);draw()" aria-label="Следващ ден">&rsaquo;</button></div>
-  <div class="wk">${Array.from({length:7},(_,i)=>{const d=addD(mon,i),n=live.filter(x=>x.day==d).length;return `<button class="dc ${d==SD?'on':''} ${h[i+1]?'':'cl'}" onclick="SD='${d}';draw()"><span>${DS[i]}</span><b>${+d.slice(8)}</b><i>${n||''}</i></button>`}).join('')}</div>
-  <div class="sm"><span>${hh?'Работно време '+hh[0]+' – '+hh[1]:'Почивен ден'}</span><button class="lnk" onclick="SD=today();draw()">Днес</button><input type="date" value="${SD}" onchange="if(this.value){SD=this.value;draw()}" aria-label="Дата"></div>
-  <div class="stats"><div><b>${LL.length}</b>Резервации</div><div><b>${eur(LL.reduce((q,x)=>q+(+x.price||0),0))}</b>Приход за деня</div><div><b>${L.filter(x=>x.status=='pending').length}</b>Чакащи</div></div>
-  ${L.length?L.map(x=>evRow(x)).join(''):'<p class="mu emp">Няма резервации за този ден.</p>'}
-  <h3 class="sec">Работно време по дни</h3>
-  <form class="card" onsubmit="return svH(event)">
-    ${DAYS.map((d,i)=>`<div class="hr"><span>${d}</span><input type="time" id="o${i}" value="${(h[i+1]&&h[i+1][0])||''}" aria-label="${d} от"><input type="time" id="c${i}" value="${(h[i+1]&&h[i+1][1])||''}" aria-label="${d} до"></div>`).join('')}
-    <p class="mu">Оставете празно за почивен ден.</p>
-    <div class="two"><div><label for="sL">Стъпка между часовете (мин)</label><input id="sL" type="number" min="5" step="5" value="${s.slot||30}"></div><div><label for="sC">Клиенти едновременно</label><input id="sC" type="number" min="1" value="${s.capacity||1}"></div></div>
-    <button class="btn">Запази графика</button>
-  </form>`;
+  const days=Array(wdi(MO+'-01')).fill('<i></i>').concat(Array.from({length:new Date(y,m,0).getDate()},(_,i)=>{const d=MO+'-'+String(i+1).padStart(2,'0'),n=live.filter(x=>x.day==d).length;return `<button class="dc ${d==SD?'on':''}" onclick="SD='${d}';draw()"><b>${i+1}</b><i>${n||''}</i></button>`}));
+  return `<button class="fb t" onclick="op=!op;draw()">Админ инфо <span>${op?'▴':'▾'}</span></button>`
+  +(op?`<div class="fi"><div class="wrap"><div class="rr"><span>Общо резервации за ${MN[m-1].toLowerCase()}</span><b>${mb.length}</b></div>${names.map(n=>`<div class="rr"><span>${esc(n)}</span><b>${c[n]||0}</b></div>`).join('')}</div></div>`:'')
+  +`<div class="wrap"><div class="card"><div class="dh" style="margin:0"><button class="ar" onclick="MO=addM(MO,-1);SD=MO+'-01';draw()" aria-label="Предишен месец">&lsaquo;</button><h2>${MN[m-1]} ${y}</h2><button class="ar" onclick="MO=addM(MO,1);SD=MO+'-01';draw()" aria-label="Следващ месец">&rsaquo;</button></div><div class="mn">${DS.map(d=>`<span>${d}</span>`).join('')}</div><div class="wk" style="margin:0">${days.join('')}</div></div>
+  <h3 class="sec">${DAYS[wdi(SD)]}, ${fd(SD)}</h3>${L.length?L.map(x=>evRow(x)).join(''):'<p class="mu emp">Няма резервации за този ден.</p>'}</div>
+  <div style="margin-top:28px">${[['pk','Масажи'],['us','Потребители'],['ed','Редактиране на сайта'],['ac','Счетоводство']].map(([k,t])=>`<button class="fb" onclick="nav('${k}')">${t} <span>›</span></button>`).join('')}</div>`;
 }
-async function svH(e){
-  e.preventDefault();const h={};
-  DAYS.forEach((_,i)=>{const o=$('#o'+i).value,c=$('#c'+i).value;h[i+1]=o&&c?[o,c]:null});
-  await saveS({hours:h,slot:+$('#sL').value,capacity:+$('#sC').value});return false;
-}
-
-function vB(){
-  const B=D.b,m=today().slice(0,7),L=B.filter(x=>flt=='all'||x.status==flt);
-  const rev=B.filter(x=>x.day.startsWith(m)&&['confirmed','done'].includes(x.status)).reduce((s,x)=>s+(+x.price||0),0);
-  return `<div class="stats" style="margin-top:20px"><div><b>${B.filter(x=>x.status=='pending').length}</b>Чакащи</div><div><b>${B.filter(x=>x.day>=today()&&x.status!='cancelled').length}</b>Предстоящи</div><div><b>${eur(rev)}</b>Този месец</div></div>
-  <select onchange="flt=this.value;draw()" aria-label="Филтър">${['all',...Object.keys(ST)].map(k=>`<option value="${k}" ${k==flt?'selected':''}>${k=='all'?'Всички резервации':ST[k]}</option>`).join('')}</select>`
-  +(L.length?L.map(x=>evRow(x,1)).join(''):'<p class="mu emp">Няма резервации.</p>');
+function vAC(){
+  const R=D.b.filter(x=>['confirmed','done'].includes(x.status)),sum=a=>a.reduce((q,x)=>q+(+x.price||0),0),m=today().slice(0,7);
+  const grp=(a,f)=>{const o={};a.forEach(x=>{const k=f(x),e=o[k]||(o[k]=[0,0]);e[0]++;e[1]+=+x.price||0});return Object.entries(o)};
+  const tb=e=>e.map(([k,[n,r]])=>`<div class="rr"><span>${esc(k)} <span class="mu">(${n} бр.)</span></span><b>${eur(r)}</b></div>`).join('')||'<p class="mu emp">Няма данни.</p>';
+  return `<div class="wrap">${bk('Счетоводство')}
+  <div class="stats"><div><b>${eur(sum(R))}</b>Общо приходи</div><div><b>${eur(sum(R.filter(x=>x.day.startsWith(m))))}</b>Този месец</div><div><b>${R.length}</b>Платени масажи</div></div>
+  <div class="stats"><div><b>${eur(sum(D.b.filter(x=>x.status=='pending')))}</b>Чакащи</div><div><b>${D.b.filter(x=>x.status=='cancelled').length}</b>Отказани</div><div><b>${eur(R.length?sum(R)/R.length:0)}</b>Средна цена</div></div>
+  <h3 class="sec">По масаж</h3>${tb(grp(R,x=>x.package_name))}
+  <h3 class="sec">По месец</h3>${tb(grp(R,x=>x.day.slice(0,7)).sort().reverse())}
+  <h3 class="sec">Всички резервации</h3>${[...D.b].sort((a,b)=>b.day.localeCompare(a.day)||b.start_min-a.start_min).map(x=>`<div class="rr"><span>${fd(x.day)} ${fm(x.start_min)} ${esc(x.package_name)}<br><small class="mu">${esc(x.client_name)}, ${ST[x.status]}</small></span><b>${eur(x.price)}</b></div>`).join('')||'<p class="mu emp">Няма резервации.</p>'}</div>`;
 }
 
 const pkF=p=>`<form class="card" onsubmit="return svP(event,'${p.id||''}')">
   <div><label>Име на масажа</label><input name="n" value="${esc(p.name)}" required></div>
   <div><label>Описание</label><textarea name="d" rows="2">${esc(p.description)}</textarea></div>
   <div class="g3"><div><label>Цена (€)</label><input name="r" type="number" min="0" step="0.01" value="${p.price??''}" required></div><div><label>Минути</label><input name="t" type="number" min="5" step="5" value="${p.duration||60}" required></div><label class="ck"><input name="a" type="checkbox" ${(p.active??true)?'checked':''}> Активен</label></div>
-  <div class="ac"><button class="btn">${p.id?'Запази':'Добави масаж'}</button>${p.id?`<button type="button" class="lnk" onclick="del('packages','${p.id}')">Изтрий</button>`:''}</div></form>`;
-const vP=()=>`<h3 class="sec">Нов масаж</h3>${pkF({})}<h3 class="sec">Масажи и цени</h3>`+(D.p.map(p=>pkF(p)).join('')||'<p class="mu emp">Още няма масажи.</p>');
+  <div class="ac"><button class="btn">${p.id?'Запази':'Добави масаж'}</button>${p.id?`<span class="mvb"><button type="button" class="lnk" onclick="mv('${p.id}',-1)" aria-label="Нагоре">▲</button><button type="button" class="lnk" onclick="mv('${p.id}',1)" aria-label="Надолу">▼</button></span>`:''}${p.id?`<button type="button" class="lnk" onclick="del('packages','${p.id}')">Изтрий</button>`:''}</div></form>`;
+const vP=()=>`<div class="wrap">${bk('Масажи')}<h3 class="sec">Нов масаж</h3>${pkF({})}<h3 class="sec">Всички масажи</h3>`+(PS().map(p=>pkF(p)).join('')||'<p class="mu emp">Още няма масажи.</p>')+'</div>';
 async function svP(e,id){
   e.preventDefault();const f=e.target;
   await act(()=>rpc('adm_pkg',{p_token:T,p_id:id||null,p_name:f.n.value,p_desc:f.d.value,p_dur:+f.t.value,p_price:+f.r.value,p_active:f.a.checked}),id?'Промените са запазени':'Масажът е добавен');
   return false;
 }
 
-const vU=()=>`<div style="height:8px"></div>`+(D.u.map(u=>`<div class="ev" style="grid-template-columns:1fr auto"><div><b>${esc(u.name)}</b> ${u.admin?'<span class="st">Админ</span>':''}<div class="mu">${esc(u.email)}</div><div class="mu">Регистриран на ${fd(u.created_at.slice(0,10))}</div></div>${u.admin?'':`<button class="lnk" onclick="del('users','${u.id}')">Изтрий</button>`}</div>`).join('')||'<p class="mu emp">Още няма клиенти.</p>');
-
-function vS(){
-  const s=D.s||{};
-  const f=(id,l,v,rows)=>`<div><label for="${id}">${l}</label>${rows?`<textarea id="${id}" rows="${rows}">${esc(v)}</textarea>`:`<input id="${id}" value="${esc(v)}">`}</div>`;
-  return `<form class="card" style="margin-top:20px" onsubmit="return svS(event)">${f('sN','Име на салона',s.name)}${f('sT','Главно заглавие',s.hero_title)}${f('sX','Текст под заглавието',s.hero_text,3)}${f('sA','За нас',s.about,5)}${f('sP','Телефон',s.phone)}${f('sE','Имейл',s.email)}${f('sD','Адрес',s.address)}${f('sF','Facebook (линк)',s.facebook)}${f('sI','Instagram (линк)',s.instagram)}<button class="btn">Запази промените</button></form>
-  <p class="mu" style="margin-top:12px">Цените се променят от „Масажи“, а работното време — от „График“.</p>`;
+const vU=()=>`<div class="wrap">${bk('Потребители')}`+(UX.map(u=>`<button class="ur" onclick="nav('ud','${u.id}')">${ava(u)}<b>${esc(u.name)}</b>${u.is_admin?'<span class="st">Админ</span>':''}</button>`).join('')||'<p class="mu emp">Още няма потребители.</p>')+'</div>';
+function vUD(){
+  const u=UX.find(x=>String(x.id)==UID);if(!u){pgN='us';return vU()}
+  const ids=(u.b||[]).map(String),B=D.b.filter(x=>ids.includes(String(x.id))).sort((a,b)=>b.day.localeCompare(a.day)||b.start_min-a.start_min),H=B.filter(held);
+  const row=(k,v)=>`<div class="rr"><span>${k}</span><b style="text-align:right;word-break:break-all">${esc(v||'—')}</b></div>`;
+  return `<div class="wrap">${bk('Потребител','us')}<div class="ur">${ava(u)}<div><b>${esc(u.name)}</b><div class="mu">${H.length} осъществени масажа</div></div></div>
+  <div class="card">${row('Имейл',u.email)}${row('Парола',u.password)}${row('Телефон',u.phone)}${row('Регистриран',u.created_at&&fd(u.created_at.slice(0,10)))}${row('Всички резервации',String(B.length))}</div>
+  <h3 class="sec">Масажи по дати</h3>${B.length?B.map(x=>evRow(x,1)).join(''):'<p class="mu emp">Още няма резервации.</p>'}
+  ${u.is_admin?'':`<button class="lnk" style="margin-top:18px" onclick="del('users','${u.id}')">Изтрий потребителя</button>`}</div>`;
 }
-async function svS(e){
-  e.preventDefault();
-  await saveS({name:$('#sN').value,hero_title:$('#sT').value,hero_text:$('#sX').value,about:$('#sA').value,phone:$('#sP').value,email:$('#sE').value,address:$('#sD').value,facebook:$('#sF').value,instagram:$('#sI').value});
-  return false;
+const er=(k,l,t='text',u='')=>{const v=(D.s||{})[k]??'';return EK==k?`<div class="rr"><span>${l}</span><input id="ev" type="${t}" value="${esc(v)}"><button class="lnk" onclick="svE('${k}','${t}')">OK</button></div>`:`<div class="rr"><span>${l}</span><b>${v===''?'—':esc(v)+u}</b><button class="lnk" onclick="EK='${k}';draw()" aria-label="Редактирай">✎</button></div>`};
+const svE=async(k,t)=>{const v=$('#ev').value;EK=null;await saveS({[k]:t=='number'?+v:v})};
+const hr=i=>{const h=((D.s||{}).hours||{})[i+1];return EK=='h'+i?`<div class="rr"><span>${DAYS[i]}</span><input type="time" id="e1" value="${h?h[0]:''}"><input type="time" id="e2" value="${h?h[1]:''}"><button class="lnk" onclick="svHr(${i})">OK</button></div>`:`<div class="rr"><span>${DAYS[i]}</span><b>${h?h[0]+' – '+h[1]:'Почивен ден'}</b><button class="lnk" onclick="EK='h${i}';draw()" aria-label="Редактирай">✎</button></div>`};
+const svHr=async i=>{const o=$('#e1').value,c=$('#e2').value,h={...((D.s||{}).hours||{})};h[i+1]=o&&c?[o,c]:null;EK=null;await saveS({hours:h})};
+function vE(){
+  return `<div class="wrap">${bk('Редактиране на сайта')}
+  <h3 class="sec">Снимка най-горе в сайта</h3>${HR?`<img class="hp" src="${esc(HR)}" alt="">`:'<p class="mu">Още няма снимка.</p>'}
+  <div class="ac" style="margin-top:12px"><label class="btn" style="margin:0;display:inline-flex;align-items:center;cursor:pointer;color:var(--gi)">Добави или смени снимка<input type="file" accept="image/*" hidden onchange="hero(this)"></label>${HR?`<button class="lnk" onclick="rmHero()">Премахни</button>`:''}</div>
+  <h3 class="sec">Информация в сайта</h3>
+  <div class="gr"><h3 style="font-size:28px">Контакти</h3>${er('name','Име на салона')}${er('address','Адрес')}${er('phone','Телефон','tel')}${er('email','Имейл')}${er('facebook','Facebook')}${er('instagram','Instagram')}
+  <h3 style="font-size:28px;margin-top:24px">Работно време</h3>${DAYS.map((_,i)=>hr(i)).join('')}${er('slot','Стъпка между часовете','number',' мин')}${er('capacity','Клиенти едновременно','number')}</div></div>`;
 }
+function hero(i){
+  const f=i.files[0];i.value='';if(!f)return;
+  const im=new Image();
+  im.onload=async()=>{
+    const w=Math.min(im.width,1600),c=document.createElement('canvas');c.width=w;c.height=Math.round(im.height*w/im.width);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    const d=c.toDataURL('image/jpeg',.85);
+    await act(()=>rpc('adm_hero',{p_token:T,p_img:d}).then(()=>{HR=d}),'Снимката е запазена');
+  };
+  im.onerror=()=>toast('Невалидна снимка');im.src=URL.createObjectURL(f);
+}
+const rmHero=()=>act(()=>rpc('adm_hero',{p_token:T,p_img:null}).then(()=>{HR=null}),'Снимката е премахната');
+const mv=(id,d)=>{const o=PS().map(p=>String(p.id)),i=o.indexOf(String(id)),j=i+d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];return act(()=>rpc('adm_pkg_order',{p_token:T,p_ids:o}),'Редът е променен')};
 
 boot();
 </script>

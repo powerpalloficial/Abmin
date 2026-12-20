@@ -3,9 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0D"><meta name="color-scheme" content="dark">
 <title>Админ панел</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Prata&display=swap" rel="stylesheet">
-<script>document.documentElement.dataset.t=localStorage.t||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')</script>
+<script>document.documentElement.dataset.t='dark'</script>
 <style>
 :root{--bg:#F5F0E8;--sf:#fff;--rs:#FBF8F3;--ink:#221B26;--mu:#6D6577;--ln:#E4DCCF;--g1:#B08A47;--g2:#86672F;--gt:#8A6A2E;--gi:#fff;--bad:#B5483D;--ok:#3F7D55;--glow:rgba(176,138,71,.18)}
 :root[data-t=dark]{--bg:#100D14;--sf:#191520;--rs:#221D2B;--ink:#F2ECE3;--mu:#A79FB3;--ln:#2E2838;--g1:#E6C98F;--g2:#C79F5E;--gt:#D9B77A;--gi:#1B1409;--bad:#E58B80;--ok:#8FCB9B;--glow:rgba(217,183,122,.14)}
@@ -104,6 +105,19 @@ label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
 .sq b{font:400 clamp(15px,5.2vw,22px)/1.1 Prata,Georgia,serif;color:var(--gt);overflow-wrap:anywhere}.sq span{font-size:11.5px;line-height:1.25;color:var(--mu)}
 .seg{display:flex;gap:6px;margin:16px 0 10px}.seg button{flex:1;padding:11px 0;border-radius:12px;border:1px solid var(--ln);font-weight:600;color:var(--mu)}.seg .on{background:var(--rs);color:var(--gt);border-color:var(--gt)}
 .rvw{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;margin-top:10px}.sr{color:#E0A526;letter-spacing:2px}
+:root,:root[data-t]{--bg:#0B0B0D;--sf:#141416;--rs:#1B1B1E;--ink:#ECE8DF;--mu:#9C9DA5;--ln:rgba(216,184,106,.2);--g1:#F1D993;--g2:#B8903A;--gt:#D8B86A;--gi:#17120A;--bad:#E58B80;--ok:#8FCB9B;--glow:rgba(216,184,106,.1)}
+.dh h2,.sec{color:var(--gt)}
+#toast{background:#17171A;color:var(--ink);border:1px solid rgba(216,184,106,.45)}
+.mdl{background:rgba(0,0,0,.68)}.sht{padding-top:48px;border:1px solid rgba(216,184,106,.2)}
+.gr{background:linear-gradient(180deg,#0E1914,#08100C);border:1px solid rgba(216,184,106,.3);color:#E7E4DC}.gr .rr span{color:#B9BCC4}.gr .lnk{color:var(--gt)}
+.pc{gap:8px;padding:0;background:none;border:0;border-radius:0}
+.pm{position:relative;border-radius:22px;overflow:hidden;border:1px solid rgba(216,184,106,.35);box-shadow:0 12px 30px rgba(0,0,0,.55);background:var(--sf)}
+.pm img{display:block;width:100%;height:auto}
+.pn{display:grid;gap:4px;place-content:center;text-align:center;min-height:150px;padding:20px}.pn b{font:400 22px Prata,Georgia,serif}
+.bkp{position:absolute;right:12px;bottom:12px;padding:10px 18px;border-radius:999px;background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--gi);font-weight:700;font-size:14px;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.ina{position:absolute;left:12px;top:12px;padding:4px 12px;border-radius:999px;background:rgba(10,10,12,.78);border:1px solid var(--bad);color:var(--bad);font-size:12px;font-weight:600}
+.pc .pe{top:12px;right:12px;background:rgba(10,10,12,.75)}
+.pv{display:block;width:100%;height:auto;border-radius:18px;border:1px solid rgba(216,184,106,.35)}.pv0{display:grid;place-content:center;min-height:120px;border:1px dashed var(--ln);border-radius:18px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -156,7 +170,7 @@ async function login(e){
 function logout(){T=null;localStorage.removeItem('adm');$('#A').hidden=true;$('#L').hidden=false}
 async function boot(){
   if(!T)return;
-  try{await load();HR=await rpc('app_hero').catch(()=>null);$('#L').hidden=true;$('#A').hidden=false;draw()}
+  try{await load();HR=await rpc('app_hero').catch(()=>null);PI=await rpc('app_pkg_imgs').catch(()=>({}));$('#L').hidden=true;$('#A').hidden=false;draw()}
   catch(x){logout();toast(x.message)}
 }
 const MN=['Януари','Февруари','Март','Април','Май','Юни','Юли','Август','Септември','Октомври','Ноември','Декември'];
@@ -167,7 +181,7 @@ const nowM=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
 const held=x=>x.status=='done'||(x.status=='confirmed'&&(x.day<today()||(x.day==today()&&x.start_min+(+x.duration||0)<=nowM())));
 const bk=(t,to='h',r='')=>`<div class="nb"><button class="bb" onclick="nav('${to}')" aria-label="Назад">←</button>${t?`<b>${t}</b>`:''}${r?`<div class="nr">${r}</div>`:''}</div><div class="nsp"></div>`;
 const ava=u=>`<div class="pa">${u.avatar?`<img src="${esc(u.avatar)}" alt="">`:esc((u.name||'?').trim().charAt(0).toUpperCase())}</div>`;
-async function load(){[D,UX,ORD,PI,EX]=await Promise.all([rpc('adm_data',{p_token:T}),rpc('adm_users',{p_token:T}),rpc('app_order'),rpc('app_pkg_imgs').catch(()=>({})),rpc('adm_exp_list',{p_token:T}).catch(()=>[])])}
+async function load(){[D,UX,ORD,EX]=await Promise.all([rpc('adm_data',{p_token:T}),rpc('adm_users',{p_token:T}),rpc('app_order'),rpc('adm_exp_list',{p_token:T}).catch(()=>[])])}
 const nav=(p,u)=>{pgN=p;UID=u||null;EK=null;draw();scrollTo(0,0)};
 function draw(){$('#C').innerHTML=({h:vH,us:vU,ud:vUD,ed:vE,ac:vAC})[pgN]()}
 async function act(f,m){try{await f();await load();draw();toast(m)}catch(x){toast(x.message)}}
@@ -209,8 +223,8 @@ async function svX(e){e.preventDefault();const f=e.target;try{await rpc('adm_exp
 const delX=id=>confirm('Сигурни ли сте?')&&act(()=>rpc('adm_exp_del',{p_token:T,p_id:String(id)}),'Разходът е изтрит');
 
 const LEAF='<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-9 5-14 14-14 0 9-5 14-14 14z"/><path d="M5 19 13 11"/></svg>';
-const pvh=()=>PIMG?`<img class="pi" src="${esc(PIMG)}" alt="">`:`<div class="pi">${LEAF}</div>`;
-const pcard=p=>`<div class="pc" data-id="${p.id}"><button class="pe" onclick="openP('${p.id}')" aria-label="Промени масажа">✎</button><div class="ph">${PI[p.id]?`<img class="pi" src="${esc(PI[p.id])}" alt="">`:`<div class="pi">${LEAF}</div>`}<div><h3>${esc(p.name)}</h3>${p.active===false?'<span class="st">Неактивен</span> ':''}<button class="lnk" onclick="det('${p.id}')">Подробности</button></div></div><div class="rr" style="border:0;padding:0"><span class="mu">${p.duration} мин</span><b>${eur(p.price)}</b></div><button class="dg" aria-label="Задръж и премести"><i></i><i></i><i></i></button></div>`;
+const pvh=()=>PIMG?`<img class="pv" src="${esc(PIMG)}" alt="">`:`<div class="pv0">Няма снимка</div>`;
+const pcard=p=>`<div class="pc" data-id="${p.id}"><div class="pm">${PI[p.id]?`<img src="${esc(PI[p.id])}" alt="${esc(p.name)}">`:`<div class="pn"><b>${esc(p.name)}</b><span class="mu">Няма снимка — добавете я от ✎</span></div>`}<span class="bkp">Запази час</span>${p.active===false?'<span class="ina">Неактивен</span>':''}<button class="pe" onclick="openP('${p.id}')" aria-label="Промени масажа">✎</button></div><button class="dg" aria-label="Задръж и премести"><i></i><i></i><i></i></button></div>`;
 let LY=null;
 function lk(o){const b=document.body;if(o&&LY===null){LY=scrollY;b.style.position='fixed';b.style.top=-LY+'px';b.style.left=b.style.right='0'}else if(!o&&LY!==null){const y=LY;LY=null;b.style.position=b.style.top=b.style.left=b.style.right='';scrollTo({top:y,behavior:'instant'})}}
 const closeM=()=>{$('#M').hidden=true;$('#M').innerHTML='';lk(false)};
@@ -218,7 +232,9 @@ const openM=h=>{$('#M').innerHTML=`<div class="sht"><button class="x" onclick="c
 function openP(id){
   const p=id?D.p.find(x=>String(x.id)==String(id)):{};PIMG=(id&&PI[id])||null;PCH=false;
   openM(`<form onsubmit="return svP(event,'${id||''}')" style="display:grid;gap:12px">
-    <div class="ph" style="padding-right:36px"><div id="pv">${pvh()}</div><div style="display:grid;gap:4px"><label class="lnk" style="cursor:pointer;margin:0">${PIMG?'Смени снимката':'Добави снимка'}<input type="file" accept="image/*" hidden onchange="pickImg(this)"></label><button type="button" class="lnk" style="text-align:left" onclick="PIMG=null;PCH=true;$('#pv').innerHTML=pvh()">Премахни снимката</button></div></div>
+    <div id="pv">${pvh()}</div>
+    <div class="ac" style="justify-content:flex-start;gap:22px"><label class="lnk" style="cursor:pointer;margin:0">${PIMG?'Смени снимката':'Добави снимка'}<input type="file" accept="image/*" hidden onchange="pickImg(this)"></label><button type="button" class="lnk" onclick="PIMG=null;PCH=true;$('#pv').innerHTML=pvh()">Премахни снимката</button></div>
+    <p class="mu" style="font-size:13px">Снимката е целият дизайн на масажа в сайта. Името, цената, времето и описанието не се показват там – използват се само вътрешно.</p>
     <div><label>Име на масажа</label><input name="n" value="${esc(p.name)}" required></div>
     <div><label>Описание</label><textarea name="d" rows="3">${esc(p.description)}</textarea></div>
     <div class="two"><div><label>Цена (€)</label><input name="r" type="number" min="0" step="0.01" value="${p.price??''}" required></div><div><label>Време (минути)</label><input name="t" type="number" min="5" step="5" value="${p.duration||60}" required></div></div>
@@ -230,10 +246,14 @@ function openP(id){
 function pickImg(i){
   const f=i.files[0];i.value='';if(!f)return;
   const im=new Image();
-  im.onload=()=>{const c=document.createElement('canvas'),s=Math.min(im.width,im.height),n=420;c.width=c.height=n;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,n,n);PIMG=c.toDataURL('image/jpeg',.85);PCH=true;$('#pv').innerHTML=pvh()};
+  im.onload=()=>{
+    const w=Math.min(im.width,1200),c=document.createElement('canvas');c.width=w;c.height=Math.round(im.height*w/im.width);
+    const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
+    let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}
+    PIMG=d;PCH=true;$('#pv').innerHTML=pvh();
+  };
   im.onerror=()=>toast('Невалидна снимка');im.src=URL.createObjectURL(f);
 }
-function det(id){const p=D.p.find(x=>String(x.id)==String(id));if(!p)return;openM(`${PI[id]?`<img class="hp" style="margin:0 0 6px" src="${esc(PI[id])}" alt="">`:''}<h2>${esc(p.name)}</h2><p class="mu" style="white-space:pre-line">${esc(p.description)||'Няма описание.'}</p><div class="rr"><span class="mu">${p.duration} мин</span><b>${eur(p.price)}</b></div>`)}
 async function svP(e,id){
   e.preventDefault();const f=e.target,before=new Set(D.p.map(p=>String(p.id)));
   try{
@@ -241,7 +261,7 @@ async function svP(e,id){
     let pid=id;
     if(PCH){
       if(!pid){const d=await rpc('adm_data',{p_token:T});const n=d.p.find(x=>!before.has(String(x.id)));pid=n&&String(n.id)}
-      if(pid)await rpc('adm_pkg_img',{p_token:T,p_id:String(pid),p_img:PIMG});
+      if(pid){await rpc('adm_pkg_img',{p_token:T,p_id:String(pid),p_img:PIMG});if(PIMG)PI[pid]=PIMG;else delete PI[pid]}
     }
     closeM();await load();draw();toast(id?'Промените са запазени':'Масажът е добавен');
   }catch(x){toast(x.message)}
